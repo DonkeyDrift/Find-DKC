@@ -17,6 +17,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: GitHub Pages 静态部署检查
+        run: node .verify/static-pages.mjs
+
       - name: 安装 Playwright 到临时目录（不污染仓库）
         run: npm install --prefix /tmp/fdc-pw playwright@latest
 
