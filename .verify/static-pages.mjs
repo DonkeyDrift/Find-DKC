@@ -21,6 +21,9 @@ check('Manifest icon is relative', manifest.icons.every((icon) => icon.src === '
 check('Notification opens the project scope', sw.includes('clients.openWindow(self.registration.scope)'));
 check('Notification icons use the project scope', sw.includes("new URL('./favicon.png', self.registration.scope).href"));
 check('Notification only focuses pages in the project scope', sw.includes('client.url.startsWith(self.registration.scope)'));
+check('GitHub Pages loads the API configuration', fs.existsSync('public/config.js') && index.includes('<script src="./config.js"></script>'));
+check('Device and push requests use the configured API', index.includes("fetch(API_BASE + '/devices'") && index.includes('window.fetch(API_BASE + path') && index.includes("window.fetch(API_BASE + '/push/key'"));
+check('Cloudflare deployment files are removed', !fs.existsSync('wrangler.toml') && !fs.existsSync('worker.js') && !fs.existsSync('public/_headers') && !index.includes('find-dkc.pages.dev'));
 
 const failed = results.filter((result) => !result.ok);
 console.log(`\n== ${results.length - failed.length}/${results.length} 项通过 ==`);

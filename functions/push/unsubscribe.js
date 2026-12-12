@@ -1,4 +1,4 @@
-// Find Car — Pages Function: POST /push/unsubscribe
+// Find Car — API handler: POST /push/unsubscribe
 //
 // 删除 Web Push 订阅：body {"endpoint"} → 删除对应 pushsub:<sha256 hex> 键。
 // 幂等：键不存在或 endpoint 缺失也返回 {"ok":true}（退订的最终状态都是"没有这个订阅"）。

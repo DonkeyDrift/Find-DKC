@@ -3,6 +3,8 @@ name: verify
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -17,8 +19,17 @@ jobs:
         with:
           node-version: 22
 
+      - name: 安装 API 依赖
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: GitHub Pages 静态部署检查
         run: node .verify/static-pages.mjs
+
+      - name: Netlify API 适配层测试
+        run: node .verify/netlify-unit.mjs
+
+      - name: Web Push 协议测试
+        run: node .verify/push-unit.mjs
 
       - name: 安装 Playwright 到临时目录（不污染仓库）
         run: npm install --prefix /tmp/fdc-pw playwright@latest

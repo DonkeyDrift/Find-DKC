@@ -19,10 +19,11 @@
 <meta property="og:title" content="Find Donkey Car">
 <meta property="og:description" content="一键找到局域网里的 Donkey 小车与主机，直达控制台">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://find-dkc.pages.dev/">
-<meta property="og:image" content="https://find-dkc.pages.dev/favicon.png">
+<meta property="og:url" content="https://lyt259.github.io/find-donkeycar/">
+<meta property="og:image" content="https://lyt259.github.io/find-donkeycar/favicon.png">
 <meta name="twitter:card" content="summary">
 <title>Find Donkey Car</title>
+<script src="./config.js"></script>
 <script>
   // 首屏防闪烁：与 DD（index.html 内联脚本）和 DC（WebConsoleAssets.h）同款逻辑——
   // 渲染前按系统深浅色偏好解析一次、不读任何存储，因此每次进入/刷新都重新跟随系统。
@@ -830,8 +831,11 @@
   var langBtn = $('lang-btn');
   var toastEl = $('toast');
 
-  var POLL_MS = 5000;          // 自动刷新间隔（1s 轮询会打满 Cloudflare 免费额度，故放宽到 5s）
+  var POLL_MS = 5000;          // 自动刷新间隔；后台标签页暂停，避免无意义请求
   var LANG_STORAGE_KEY = 'findcar.ui.lang';   // 与 DD 'donkeydrifter.ui.lang'、DC 'mus4.ui.lang' 同命名惯例
+  var API_BASE = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
+    ? ''
+    : String(window.FIND_CAR_API_BASE || '').replace(/\/+$/, '');
 
   // 各类型的正常上报周期，与 functions/devices.js 的在线窗口同口径：
   // DD 后端 150 秒一跳、ESP32 300 秒一跳。心跳还在周期内 = 数据就是当前的，
@@ -1446,7 +1450,7 @@
     if (!pushSupported) return;
     navigator.serviceWorker.register('./sw.js').then(function (reg) {
       pushReg = reg;
-      return window.fetch('/push/key', { cache: 'no-store' });
+      return window.fetch(API_BASE + '/push/key', { cache: 'no-store' });
     }).then(function (resp) {
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return resp.json();
@@ -1468,7 +1472,7 @@
   }
 
   function pushPost(path, payload) {
-    return window.fetch(path, {
+    return window.fetch(API_BASE + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -1553,7 +1557,7 @@
     // 已拿到 v4 出口就直接查；否则先探测（本地环境立即返回空串，不引入延迟）
     var ready = clientV4 ? Promise.resolve('') : detectClientV4().then(function (ip) { clientV4 = ip; });
     ready.then(function () {
-      return fetch('/devices' + (clientV4 ? '?v4=' + clientV4 : ''), { cache: 'no-store' });
+      return fetch(API_BASE + '/devices' + (clientV4 ? '?v4=' + clientV4 : ''), { cache: 'no-store' });
     })
       .then(function (resp) {
         return resp.json().then(function (data) {

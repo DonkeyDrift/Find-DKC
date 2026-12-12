@@ -2,8 +2,8 @@
 backups/*
 .verify/shots/
 
-# wrangler 本地状态
-.wrangler/
+# Netlify 本地状态
+.netlify/
 
 # 依赖与杂项
 node_modules/
