@@ -123,7 +123,7 @@ GitHub Pages 在仓库设置中选择 **GitHub Actions** 作为来源；推送�
 - **页头**：左侧 32px 圆角 logo（同一张 helmet logo，点进官网）+ 标题；右侧页面版本徽标、
   GitHub 图标链接、上线提醒铃铛圆钮（32px，Web Push 订阅开关）、深浅色圆钮（32px）、语言圆钮
   （32px，显示 `中` / `EN`）。版本徽标样式同 DD
-  `VersionBadge` / DC `.version`，当前 `v1.7.0`；改动本页时同步递增 `index.html` 里的 `#page-version`。
+  `VersionBadge` / DC `.version`，当前 `v2.0.0`；改动本页时同步递增 `index.html` 里的 `#page-version`。
 - **深浅色**：默认跟随系统 `prefers-color-scheme`（首屏内联脚本防闪烁），手动切换只在当前页面
   视图内生效（不持久化），刷新后重新跟随系统——与 DD `ThemeSwitcher` / DC `themeButton` 一致。
 - **语言**：`zh` / `en` 全量词条，首次访问跟随浏览器语言（`zh*` → 中文，其余英文），手动切换写入
