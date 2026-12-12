@@ -1,4 +1,4 @@
-// Find Car — Pages Function: GET /push/key
+// Find Car — API handler: GET /push/key
 //
 // 返回 Web Push 的 VAPID 应用服务器公钥（base64url），前端 PushManager.subscribe
 // 时作为 applicationServerKey。未配置 VAPID_PUBLIC_KEY 时返回 503，前端据此隐藏订阅入口。

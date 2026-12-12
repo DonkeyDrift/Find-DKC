@@ -1,9 +1,9 @@
-/* FDC 线上实测：https://find-dkc.pages.dev/
+/* FDC 线上实测：https://lyt259.github.io/find-donkeycar/
  * Apple 为唯一风格（座舱切换器已移除）、旧 localStorage 键 findcar.ui.style 被忽略、真实设备渲染正常、线上小字已删
  */
 const { chromium } = require('playwright');
 const path = require('path');
-const BASE = 'https://find-dkc.pages.dev';
+const BASE = 'https://lyt259.github.io/find-donkeycar';
 const SHOTS = path.join(__dirname, 'shots');
 
 (async () => {
@@ -50,7 +50,7 @@ const SHOTS = path.join(__dirname, 'shots');
 
   // 真实 /devices 契约
   const resp = await page.evaluate(async () => {
-    const r = await fetch('/devices', { cache: 'no-store' });
+    const r = await fetch((window.FIND_CAR_API_BASE || '') + '/devices', { cache: 'no-store' });
     return { ok: r.ok, data: await r.json() };
   });
   check('线上 GET /devices 契约', resp.ok && Array.isArray(resp.data.devices),

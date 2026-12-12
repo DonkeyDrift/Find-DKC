@@ -84,7 +84,7 @@ function resetFetch(status = 201) {
 // ---------- 请求构造 ----------
 
 function postJson(path, obj) {
-  return new Request(`https://find-dkc.pages.dev${path}`, {
+  return new Request(`https://find-dkc-api.netlify.app${path}`, {
     method: 'POST',
     body: typeof obj === 'string' ? obj : JSON.stringify(obj),
   });
@@ -198,7 +198,7 @@ function makeEnv(kv) {
   const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(p ?? '')));
   check('② JWT header = {"typ":"JWT","alg":"ES256"}', header.typ === 'JWT' && header.alg === 'ES256');
   check('② JWT payload.aud = endpoint origin', payload.aud === new URL(SUB_ENDPOINT).origin);
-  check('② JWT payload.sub = https://find-dkc.pages.dev/', payload.sub === 'https://find-dkc.pages.dev/');
+  check('② JWT payload.sub = GitHub Pages 固定网址', payload.sub === 'https://lyt259.github.io/find-donkeycar/');
   check('② JWT payload.exp ≈ now+12h', Math.abs(payload.exp - Math.floor(Date.now() / 1000) - 12 * 3600) < 60);
 
   const verified = await crypto.subtle.verify(

@@ -1,4 +1,4 @@
-// Find Car — Pages Function: POST /report
+// Find Car — API handler: POST /report
 //
 // 设备心跳上报（去 token，公开）。KV 键 = dev:<device_id>。
 //   - 在线心跳：TTL 900s（15 分钟），设备停止上报后先显示「离线」，随后过期消失。
@@ -114,9 +114,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
     model: text(body.model),
     os: text(body.os),
     state,
-    // 上报方出口 IP（Cloudflare 注入，可信）：/devices 按它做「同一出口 ≈ 同一局域网」过滤，
+    // 上报方出口 IP（Netlify 函数上下文注入，可信）：/devices 按它做「同一出口 ≈ 同一局域网」过滤，
     // 只在服务端参与匹配，绝不出现在 /devices 响应里
-    egress_ip: (request.headers.get('CF-Connecting-IP') || '').slice(0, 45),
+    egress_ip: (request.headers.get('X-FindCar-Client-IP') || '').slice(0, 45),
     last_seen_epoch_ms: now,
   };
 

@@ -1,0 +1,10 @@
+{
+  "name": "find-donkeycar",
+  "private": true,
+  "scripts": {
+    "test:unit": "node .verify/static-pages.mjs && node .verify/netlify-unit.mjs && node .verify/push-unit.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.13"
+  }
+}

@@ -1,4 +1,4 @@
-// Find Car — Pages Function: POST /push/subscribe
+// Find Car — API handler: POST /push/subscribe
 //
 // 保存浏览器的 Web Push 订阅。KV 键 = pushsub:<endpoint 的 sha256 hex>（endpoint 很长且含
 // 推送服务令牌，不适合直接当键），值 = 订阅 JSON 原文（无 TTL，直到退订或推送失效被清理）。

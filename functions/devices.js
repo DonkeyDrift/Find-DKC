@@ -1,9 +1,9 @@
-// Find Car — Pages Function: GET /devices
+// Find Car — API handler: GET /devices
 //
 // 只返回「与查询方同一局域网」的设备（2026-09-25 v1.7.0 起；去 token，公开查询）。KV 键 = dev:<device_id>。
 // 同一局域网口径 = 双方公网出口一致：IPv4 比完整地址（同一 NAT），IPv6 比 /64 前缀
 //（同一家庭前缀；隐私地址只变后 64 位）。设备出口 = 上报时记录的 egress_ip（只参与匹配，不下发）。
-// 查询方出口取 CF-Connecting-IP；浏览器经 IPv6 访问、设备走 IPv4 上报时服务端看不到浏览器的
+// 查询方出口取 X-FindCar-Client-IP；浏览器经 IPv6 访问、设备走 IPv4 上报时服务端看不到浏览器的
 // v4 出口，由页面经纯 IPv4 探测服务拿到后随 ?v4= 带上（仅对 IPv6 客户端有意义，可伪造——
 // 这是尽力过滤，不是鉴权）。
 // online 判定 = 记录未显式下线 且 距最近一次心跳未超过该类型的在线窗口。
@@ -60,9 +60,9 @@ function json(body, status = 200) {
 export async function onRequestGet({ request, env }) {
   const prefix = 'dev:';
 
-  // 查询方出口键集合：CF-Connecting-IP（可信）+ 可选 ?v4=（IPv6 浏览器自报的 v4 出口）
+  // 查询方出口键集合：X-FindCar-Client-IP（可信）+ 可选 ?v4=（IPv6 浏览器自报的 v4 出口）
   const clientKeys = new Set();
-  const headerKey = egressKey(request.headers.get('CF-Connecting-IP') || '');
+  const headerKey = egressKey(request.headers.get('X-FindCar-Client-IP') || '');
   if (headerKey) clientKeys.add(headerKey);
   const queryV4 = new URL(request.url).searchParams.get('v4') || '';
   if (V4_RE.test(queryV4)) clientKeys.add('v4:' + queryV4);

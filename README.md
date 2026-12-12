@@ -1,49 +1,44 @@
-# Find Car — Cloudflare Pages（Functions + 静态页）
+# Find DKC — GitHub Pages + Netlify API
 
 「一键找车」：ESP32 小车（Drifter Console）与 DonkeyDrifter 主机各自周期性把局域网信息
-上报到 Cloudflare Pages Functions，网页（<https://find-dkc.pages.dev/>）打开即列出
+上报到 Netlify Functions，固定网页 <https://lyt259.github.io/find-donkeycar/> 打开即列出
 设备及其局域网 IP，点 IP 直达对应控制台。**去 token、公开上报与查询；查询结果按
-「同一局域网」过滤（v1.7.0 起）——只显示与浏览器公网出口一致的设备（IPv4 比完整地址、
-IPv6 比 /64 前缀），别的网络下的设备互相不可见。**
+「同一局域网」过滤——只显示与浏览器公网出口一致的设备（IPv4 比完整地址、IPv6 比 /64 前缀）。**
 
 主机侧上报由**常驻 launcher 服务**（`donkeycar/launcher/server.py`，systemd 用户服务
 `donkeydrifter-launcher.service`）负责：只要开机就能被找到，不再依赖按需启动的 DD Web。
-上报端口动态取值——DD Web 实例存活时报其实际端口（点 IP 直达 DD 控制台），否则报
-launcher 自身端口 8090（点 IP 落到 launcher 菜单页，可一键「打开 DonkeyDrifter」）。
+上报端口动态取值——DD Web 实例存活时报其实际端口，否则报 launcher 自身端口 8090。
 
 ## 文件
 
-- `functions/report.js` — Pages Function：`POST /report` 写 KV（设备「旧不在线 → 新在线」跳变时
-  后台扇出 Web Push 上线提醒，见「协议」推送小节）
-- `functions/devices.js` — Pages Function：`GET /devices` 读 KV 列出设备，并按「同一局域网」
-  过滤（仅返回与查询方公网出口一致的设备，见「协议」小节）
-- `functions/push/` — Pages Function：Web Push 端点（`key.js` VAPID 公钥 / `subscribe.js` 订阅（成功即回发
-  欢迎 tickle，当场证明推送链路可用）/ `unsubscribe.js` 退订；`_vapid.js` 为 report.js 与 subscribe.js
-  共用的 VAPID 签名 + tickle 发送模块，下划线前缀不成路由）
-- `public/index.html` — 静态页（单文件、无构建、无框架、移动端友好，5s 自动刷新；Apple 风格
-  （v1.6.0 起为唯一界面风格）+ 深浅色 + 中英双语，见下「UI 约定」）
-- `public/manifest.webmanifest` — PWA 清单（standalone 显示、图标、主题色，「添加到主屏幕」用）
-- `public/_headers` — Pages 静态安全响应头（nosniff / Referrer-Policy / X-Frame-Options / Permissions-Policy）
-- `public/sw.js` — Service Worker：`push` 事件弹系统通知，`notificationclick` 聚焦已开页面或新开首页
-- `public/favicon.png` — 标签页图标（与 DD `web_ui/frontend/public/favicon.png`、DC
-  `Firmware/MUS4_FW/libraries/mus4_web/src/WebConsoleFavicon.h` 内的同一张 200x200 helmet logo，
-  三处 md5 一致）
-- `wrangler.toml` — Pages 配置（KV binding `FIND_CAR_KV`）
-- `worker.js` — 早期 token 版 Worker 实现，**已废弃**（现网走 Pages Functions，保留仅供参考）
-- `.verify/verify-extra.js` — Apple 风格补充验证（33 项：整行跳转 / 绿勾 / 转环 / 空错态截图 +
-  2026-09-18 新增对比度实算、44×44 命中区、聚焦环、兜底媒体特性（CDP 实跑）、错误态本地化等；配 `stub-empty.py` 8098 空态桩 /
-  `stub-error.py` 8097 错误态桩）
-- `.verify/push-unit.mjs` — 推送端点纯 Node 单测（node ≥ 18，无浏览器无网络，VAPID 密钥对现场生成）
-- `.github/workflows/verify.yml` — CI：push 到 `main` 时自动跑 `verify.js` + `verify-extra.js`
-- `README.md` — 本说明
+- `.github/workflows/pages.yml` — 把 `public/` 发布到 GitHub Pages。
+- `public/index.html` — 静态页（单文件、无构建、无框架、移动端友好，5 秒自动刷新）。
+- `public/config.js` — 生产环境的 API 地址；本地验证自动使用同源桩服务。
+- `public/manifest.webmanifest` / `public/sw.js` / `public/favicon.png` — PWA、推送通知与图标。
+- `functions/report.js` — `POST /report` 业务逻辑：写设备记录并扇出上线提醒。
+- `functions/devices.js` — `GET /devices` 业务逻辑：在线判定与同网络过滤。
+- `functions/push/` — Web Push 公钥、订阅、退订与 VAPID 签名逻辑。
+- `netlify/functions/` — Netlify 路由和适配层；注入可信客户端 IP，并把逻辑 KV 操作映射到 Blobs。
+- `netlify.toml` — Netlify 静态目录与 Functions 目录。
+- `.verify/static-pages.mjs` — Pages 子路径、资源配置和旧部署文件清理检查。
+- `.verify/netlify-unit.mjs` — Netlify 适配层、可信 IP、TTL 与 CORS 测试。
+- `.verify/push-unit.mjs` — 推送协议测试（Node ≥ 18，密钥现场生成）。
+- `.verify/verify.js` / `.verify/verify-extra.js` — 本地浏览器行为与 UI 验证。
+- `.verify/verify-online.js` — 固定网址、真实设备与 `/devices` 契约的线上验证。
 
 ## 部署
 
+API 使用 Netlify 项目 `find-dkc-api`，Blobs store 为 `find-car`，区域为新加坡，读写使用强一致模式：
+
 ```bash
-npx wrangler pages deploy public --project-name find-dkc
+npm ci
+npx netlify link
+npx netlify deploy --prod --build
 ```
 
-（Pages 项目名 `find-dkc`；Functions 与静态资源一次部署。）
+GitHub Pages 在仓库设置中选择 **GitHub Actions** 作为来源；推送到 `main` 后由
+`.github/workflows/pages.yml` 自动发布 `public/`。固定网址为
+<https://lyt259.github.io/find-donkeycar/>。
 
 ## UI 约定（Apple 为唯一界面风格，v1.6.0 起座舱象限移除）
 
@@ -128,7 +123,7 @@ npx wrangler pages deploy public --project-name find-dkc
 - **页头**：左侧 32px 圆角 logo（同一张 helmet logo，点进官网）+ 标题；右侧页面版本徽标、
   GitHub 图标链接、上线提醒铃铛圆钮（32px，Web Push 订阅开关）、深浅色圆钮（32px）、语言圆钮
   （32px，显示 `中` / `EN`）。版本徽标样式同 DD
-  `VersionBadge` / DC `.version`，当前 `v1.7.0`；改动本页时同步递增 `index.html` 里的 `#page-version`。
+  `VersionBadge` / DC `.version`，当前 `v2.0.0`；改动本页时同步递增 `index.html` 里的 `#page-version`。
 - **深浅色**：默认跟随系统 `prefers-color-scheme`（首屏内联脚本防闪烁），手动切换只在当前页面
   视图内生效（不持久化），刷新后重新跟随系统——与 DD `ThemeSwitcher` / DC `themeButton` 一致。
 - **语言**：`zh` / `en` 全量词条，首次访问跟随浏览器语言（`zh*` → 中文，其余英文），手动切换写入
@@ -185,7 +180,7 @@ npx wrangler pages deploy public --project-name find-dkc
 
   同局域网过滤（v1.7.0 起）：只返回 `egress_ip` 与查询方公网出口一致的设备——IPv4 比完整
   地址（同一 NAT 后），IPv6 比 /64 前缀（同一家庭前缀，隐私地址只变后 64 位）。查询方出口
-  取 `CF-Connecting-IP`；浏览器经 IPv6 访问时服务端看不到其 v4 出口，由页面经纯 IPv4 探测
+  取 Netlify 函数上下文的 `context.ip`，由适配层写入 `X-FindCar-Client-IP`；浏览器经 IPv6 访问时服务端看不到其 v4 出口，由页面经纯 IPv4 探测
   服务（ipv4.icanhazip.com → ipv4.wtfismyip.com）拿到后随 `?v4=<ip>` 带上（仅对 IPv6
   客户端有意义，可伪造，属尽力过滤、不是鉴权）。缺 `egress_ip` 的旧记录在下一轮心跳补齐前
   保持可见，避免全量闪空。
@@ -209,13 +204,12 @@ npx wrangler pages deploy public --project-name find-dkc
 - **扇出时机**：`POST /report` 时设备「旧不在线 → 新在线」跳变，KV 写完后经 `waitUntil` 后台向全部
   `pushsub:` 订阅发**无负载 tickle**（不带 body、不加密，Authorization 头为 VAPID JWT，ES256）；
   订阅失效（404/410）顺手删 KV 键；推送的任何失败都被吞掉，绝不影响 `/report` 响应。
-- VAPID 密钥只存在于 Cloudflare Pages secrets：`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`，由
-  `wrangler pages secret put` 配置，**仓库零密钥材料**。
+- VAPID 密钥只配置在 Netlify 环境变量：`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`，**仓库零密钥材料**。
 
-## 心跳节奏与 KV 免费额度
+## 心跳节奏与存储
 
-- 主机（launcher 常驻服务）：150 秒一跳（576 写/天），配置由 DD Web 的
+- 主机（launcher 常驻服务）：150 秒一跳，配置由 DD Web 的
   `/api/findcar/config` 接口读写（`~/.donkeycar_findcar.json`，launcher 每跳重读、即改即生效）。
-- ESP32：300 秒一跳、上报失败 60 秒快速重试（约 288 写/天）。
-- 合计约 864 写/天，低于 KV 免费层 1000 写/天的上限。
-- 网页轮询 5 秒一次（后台标签页暂停），避免打满 Pages Functions 免费请求额度。
+- ESP32：300 秒一跳、上报失败 60 秒快速重试。
+- 设备记录在写入时保存过期时间；过期记录在后续读取时隐藏并删除，推送订阅直到退订或失效才删除。
+- 网页轮询 5 秒一次（后台标签页暂停），减少无意义请求。

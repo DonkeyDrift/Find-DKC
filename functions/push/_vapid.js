@@ -1,12 +1,12 @@
-// Find Car — Web Push 共享模块（下划线前缀，Pages 不会把它当路由）
+// Find Car — Web Push 共享模块，仅由业务 handler 引用
 //
 // 被 functions/report.js（上线跳变扇出）与 functions/push/subscribe.js（订阅成功的
 // 欢迎 tickle）共用：VAPID JWT（RFC 8292，ES256）签名 + 向单个订阅发无负载 tickle。
 // 私钥 = env.VAPID_PRIVATE_KEY（base64url 编码的 PKCS8 DER，ECDSA P-256），
-// 只存 Cloudflare secrets，仓库零密钥材料。
+// 只存 Netlify 环境变量，仓库零密钥材料。
 
 // Web Push JWT 的 sub（RFC 8292 要求的联系方式，推送服务回联用）
-const VAPID_SUB = 'https://find-dkc.pages.dev/';
+const VAPID_SUB = 'https://lyt259.github.io/find-donkeycar/';
 
 // ---- base64url 小工具（isolates 无 Node crypto，基于 btoa/atob 做 URL 安全替换与 padding）----
 
