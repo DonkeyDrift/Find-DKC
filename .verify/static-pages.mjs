@@ -23,7 +23,8 @@ check('Notification icons use the project scope', sw.includes("new URL('./favico
 check('Notification only focuses pages in the project scope', sw.includes('client.url.startsWith(self.registration.scope)'));
 check('GitHub Pages loads the API configuration', fs.existsSync('public/config.js') && index.includes('<script src="./config.js"></script>'));
 check('Device and push requests use the configured API', index.includes("fetch(API_BASE + '/devices'") && index.includes('window.fetch(API_BASE + path') && index.includes("window.fetch(API_BASE + '/push/key'"));
-check('Cloudflare deployment files are removed', !fs.existsSync('wrangler.toml') && !fs.existsSync('worker.js') && !fs.existsSync('public/_headers') && !index.includes('find-dkc.pages.dev'));
+check('Cloudflare API is configured', fs.existsSync('wrangler.toml') && fs.readFileSync('public/config.js', 'utf8').includes('https://find-dkc-eok.pages.dev') && !fs.existsSync('worker.js') && !fs.existsSync('public/_headers'));
+check('Netlify deployment files are removed', !fs.existsSync('netlify.toml') && !fs.existsSync('netlify') && !fs.readFileSync('package.json', 'utf8').includes('@netlify/'));
 check('Page version identifies the migrated release', index.includes('<span class="version" id="page-version">v2.0.0</span>'));
 
 const failed = results.filter((result) => !result.ok);

@@ -84,7 +84,7 @@ function resetFetch(status = 201) {
 // ---------- 请求构造 ----------
 
 function postJson(path, obj) {
-  return new Request(`https://find-dkc-api.netlify.app${path}`, {
+  return new Request(`https://find-dkc-eok.pages.dev${path}`, {
     method: 'POST',
     body: typeof obj === 'string' ? obj : JSON.stringify(obj),
   });
