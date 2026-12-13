@@ -37,6 +37,12 @@ GitHub Pages 在仓库设置中选择 **GitHub Actions** 作为来源；推送�
 `.github/workflows/pages.yml` 自动发布 `public/`。固定网址为
 <https://lyt259.github.io/find-donkeycar/>。
 
+## 多网络出口与设备白名单
+
+公网出口只能近似判断同一局域网，无法覆盖多 WAN、VPN 或多网卡环境。`FIND_CAR_ALLOWED_IDS`
+可配置逗号分隔的可信设备 ID；白名单中的设备跨出口可见，未配置时仍按公网出口过滤。
+当前 Tony 配置为 `TONY007,9451dc48f530`，其他设备继续使用原过滤规则。
+
 ## UI 约定（Apple 为唯一界面风格，v1.6.0 起座舱象限移除）
 
 页面只有一套 Apple 界面风格。v1.6.0 起座舱象限移除：页头 `座舱 / Apple` 分段切换器与

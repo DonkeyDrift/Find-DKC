@@ -56,6 +56,18 @@ check('Device response never exposes the egress IP', !Object.hasOwn(sameNetwork.
 const otherNetworkResponse = await devicesGet({ request: request('/devices', '198.51.100.20'), env: { FIND_CAR_KV: kv } });
 check('GET /devices hides other networks', (await otherNetworkResponse.json()).devices.length === 0);
 
+const allowedResponse = await devicesGet({
+  request: request('/devices', '198.51.100.20'),
+  env: { FIND_CAR_KV: kv, FIND_CAR_ALLOWED_IDS: 'TONY007,9451dc48f530' },
+});
+check('Allowlisted devices work across different public egresses', (await allowedResponse.json()).devices.length === 1);
+
+const excludedResponse = await devicesGet({
+  request: request('/devices', '198.51.100.20'),
+  env: { FIND_CAR_KV: kv, FIND_CAR_ALLOWED_IDS: 'some-other-device' },
+});
+check('Non-allowlisted devices stay hidden', (await excludedResponse.json()).devices.length === 0);
+
 const preflight = await devicesOptions();
 check('OPTIONS supports cross-origin GitHub Pages requests', preflight.status === 204 && preflight.headers.get('Access-Control-Allow-Origin') === '*');
 

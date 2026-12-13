@@ -59,6 +59,9 @@ function json(body, status = 200) {
 
 export async function onRequestGet({ request, env }) {
   const prefix = 'dev:';
+  const allowedIds = new Set(
+    (env.FIND_CAR_ALLOWED_IDS || '').split(',').map((id) => id.trim()).filter(Boolean),
+  );
 
   // 查询方出口键集合：X-FindCar-Client-IP（可信）+ 可选 ?v4=（IPv6 浏览器自报的 v4 出口）
   const clientKeys = new Set();
@@ -88,7 +91,9 @@ export async function onRequestGet({ request, env }) {
         // 同局域网过滤：出口键不在查询方集合里直接跳过；
         // 缺 egress_ip 的旧记录过渡期放行（下一轮心跳即补齐，避免全量闪空）
         const recKey = egressKey(typeof rec.egress_ip === 'string' ? rec.egress_ip : '');
-        if (recKey && !clientKeys.has(recKey)) continue;
+        if (allowedIds.size) {
+          if (!allowedIds.has(rec.device_id)) continue;
+        } else if (recKey && !clientKeys.has(recKey)) continue;
 
         const lastSeen = Number(rec.last_seen_epoch_ms) || 0;
         const window = ONLINE_WINDOW_MS[rec.type] || ONLINE_WINDOW_MS.default;
