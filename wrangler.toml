@@ -1,0 +1,7 @@
+name = "find-dkc"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+[[kv_namespaces]]
+binding = "FIND_CAR_KV"
+id = "3565a22b126e4de3887a224d06b49b60"

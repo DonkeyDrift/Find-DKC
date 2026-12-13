@@ -19,14 +19,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: 安装 API 依赖
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
       - name: GitHub Pages 静态部署检查
         run: node .verify/static-pages.mjs
 
-      - name: Netlify API 适配层测试
-        run: node .verify/netlify-unit.mjs
+      - name: Cloudflare API 契约测试
+        run: node .verify/cloudflare-unit.mjs
 
       - name: Web Push 协议测试
         run: node .verify/push-unit.mjs

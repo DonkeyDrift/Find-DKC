@@ -1,7 +1,7 @@
-# Find DKC — GitHub Pages + Netlify API
+# Find DKC — GitHub Pages + Cloudflare Pages Functions
 
 「一键找车」：ESP32 小车（Drifter Console）与 DonkeyDrifter 主机各自周期性把局域网信息
-上报到 Netlify Functions，固定网页 <https://lyt259.github.io/find-donkeycar/> 打开即列出
+上报到 Cloudflare Pages Functions，固定网页 <https://lyt259.github.io/find-donkeycar/> 打开即列出
 设备及其局域网 IP，点 IP 直达对应控制台。**去 token、公开上报与查询；查询结果按
 「同一局域网」过滤——只显示与浏览器公网出口一致的设备（IPv4 比完整地址、IPv6 比 /64 前缀）。**
 
@@ -18,22 +18,19 @@
 - `functions/report.js` — `POST /report` 业务逻辑：写设备记录并扇出上线提醒。
 - `functions/devices.js` — `GET /devices` 业务逻辑：在线判定与同网络过滤。
 - `functions/push/` — Web Push 公钥、订阅、退订与 VAPID 签名逻辑。
-- `netlify/functions/` — Netlify 路由和适配层；注入可信客户端 IP，并把逻辑 KV 操作映射到 Blobs。
-- `netlify.toml` — Netlify 静态目录与 Functions 目录。
-- `.verify/static-pages.mjs` — Pages 子路径、资源配置和旧部署文件清理检查。
-- `.verify/netlify-unit.mjs` — Netlify 适配层、可信 IP、TTL 与 CORS 测试。
+- `wrangler.toml` — Cloudflare Pages 项目与 KV binding。
+- `.verify/static-pages.mjs` — Pages 子路径、资源配置和部署清理检查。
+- `.verify/cloudflare-unit.mjs` — Cloudflare 可信 IP、TTL 与 CORS 契约测试。
 - `.verify/push-unit.mjs` — 推送协议测试（Node ≥ 18，密钥现场生成）。
 - `.verify/verify.js` / `.verify/verify-extra.js` — 本地浏览器行为与 UI 验证。
 - `.verify/verify-online.js` — 固定网址、真实设备与 `/devices` 契约的线上验证。
 
 ## 部署
 
-API 使用 Netlify 项目 `find-dkc-api`，Blobs store 为 `find-car`，区域为新加坡，读写使用强一致模式：
+API 使用 Cloudflare Pages 项目 `find-dkc`，生产域名为 `find-dkc-eok.pages.dev`，设备与推送数据保存在绑定的 `FIND_CAR_KV`：
 
 ```bash
-npm ci
-npx netlify link
-npx netlify deploy --prod --build
+npx wrangler pages deploy public --project-name find-dkc --branch main
 ```
 
 GitHub Pages 在仓库设置中选择 **GitHub Actions** 作为来源；推送到 `main` 后由
@@ -180,7 +177,7 @@ GitHub Pages 在仓库设置中选择 **GitHub Actions** 作为来源；推送�
 
   同局域网过滤（v1.7.0 起）：只返回 `egress_ip` 与查询方公网出口一致的设备——IPv4 比完整
   地址（同一 NAT 后），IPv6 比 /64 前缀（同一家庭前缀，隐私地址只变后 64 位）。查询方出口
-  取 Netlify 函数上下文的 `context.ip`，由适配层写入 `X-FindCar-Client-IP`；浏览器经 IPv6 访问时服务端看不到其 v4 出口，由页面经纯 IPv4 探测
+  取 `CF-Connecting-IP`；浏览器经 IPv6 访问时服务端看不到其 v4 出口，由页面经纯 IPv4 探测
   服务（ipv4.icanhazip.com → ipv4.wtfismyip.com）拿到后随 `?v4=<ip>` 带上（仅对 IPv6
   客户端有意义，可伪造，属尽力过滤、不是鉴权）。缺 `egress_ip` 的旧记录在下一轮心跳补齐前
   保持可见，避免全量闪空。
@@ -204,12 +201,12 @@ GitHub Pages 在仓库设置中选择 **GitHub Actions** 作为来源；推送�
 - **扇出时机**：`POST /report` 时设备「旧不在线 → 新在线」跳变，KV 写完后经 `waitUntil` 后台向全部
   `pushsub:` 订阅发**无负载 tickle**（不带 body、不加密，Authorization 头为 VAPID JWT，ES256）；
   订阅失效（404/410）顺手删 KV 键；推送的任何失败都被吞掉，绝不影响 `/report` 响应。
-- VAPID 密钥只配置在 Netlify 环境变量：`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`，**仓库零密钥材料**。
+- VAPID 密钥只配置在 Cloudflare secrets：`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`，**仓库零密钥材料**。
 
 ## 心跳节奏与存储
 
 - 主机（launcher 常驻服务）：150 秒一跳，配置由 DD Web 的
   `/api/findcar/config` 接口读写（`~/.donkeycar_findcar.json`，launcher 每跳重读、即改即生效）。
 - ESP32：300 秒一跳、上报失败 60 秒快速重试。
-- 设备记录在写入时保存过期时间；过期记录在后续读取时隐藏并删除，推送订阅直到退订或失效才删除。
+- 设备记录使用 KV TTL：在线 900 秒、显式离线 600 秒；推送订阅直到退订或失效才删除。
 - 网页轮询 5 秒一次（后台标签页暂停），减少无意义请求。

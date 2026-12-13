@@ -3,7 +3,7 @@
 // 被 functions/report.js（上线跳变扇出）与 functions/push/subscribe.js（订阅成功的
 // 欢迎 tickle）共用：VAPID JWT（RFC 8292，ES256）签名 + 向单个订阅发无负载 tickle。
 // 私钥 = env.VAPID_PRIVATE_KEY（base64url 编码的 PKCS8 DER，ECDSA P-256），
-// 只存 Netlify 环境变量，仓库零密钥材料。
+// 只存 Cloudflare secrets，仓库零密钥材料。
 
 // Web Push JWT 的 sub（RFC 8292 要求的联系方式，推送服务回联用）
 const VAPID_SUB = 'https://lyt259.github.io/find-donkeycar/';

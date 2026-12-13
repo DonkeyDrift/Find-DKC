@@ -62,7 +62,7 @@ export async function onRequestGet({ request, env }) {
 
   // 查询方出口键集合：X-FindCar-Client-IP（可信）+ 可选 ?v4=（IPv6 浏览器自报的 v4 出口）
   const clientKeys = new Set();
-  const headerKey = egressKey(request.headers.get('X-FindCar-Client-IP') || '');
+  const headerKey = egressKey(request.headers.get('CF-Connecting-IP') || request.headers.get('X-FindCar-Client-IP') || '');
   if (headerKey) clientKeys.add(headerKey);
   const queryV4 = new URL(request.url).searchParams.get('v4') || '';
   if (V4_RE.test(queryV4)) clientKeys.add('v4:' + queryV4);
