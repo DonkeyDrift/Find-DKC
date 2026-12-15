@@ -25,7 +25,7 @@ check('GitHub Pages loads the API configuration', fs.existsSync('public/config.j
 check('Device and push requests use the configured API', index.includes("fetch(API_BASE + '/devices'") && index.includes('window.fetch(API_BASE + path') && index.includes("window.fetch(API_BASE + '/push/key'"));
 check('Cloudflare API is configured', fs.existsSync('wrangler.toml') && fs.readFileSync('public/config.js', 'utf8').includes('https://find-dkc-eok.pages.dev') && !fs.existsSync('worker.js') && !fs.existsSync('public/_headers'));
 check('Netlify deployment files are removed', !fs.existsSync('netlify.toml') && !fs.existsSync('netlify') && !fs.readFileSync('package.json', 'utf8').includes('@netlify/'));
-check('Page version identifies the migrated release', index.includes('<span class="version" id="page-version">v2.0.0</span>'));
+check('Page version identifies the migrated release', index.includes('<span class="version" id="page-version">v2.0.1</span>'));
 
 const failed = results.filter((result) => !result.ok);
 console.log(`\n== ${results.length - failed.length}/${results.length} 项通过 ==`);
