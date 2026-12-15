@@ -1,9 +1,9 @@
-/* FDC 线上实测：https://lyt259.github.io/find-donkeycar/
+/* FDC 线上实测：https://donkeydrift.github.io/Find-DKC/
  * Apple 为唯一风格（座舱切换器已移除）、旧 localStorage 键 findcar.ui.style 被忽略、真实设备渲染正常、线上小字已删
  */
 const { chromium } = require('playwright');
 const path = require('path');
-const BASE = 'https://lyt259.github.io/find-donkeycar';
+const BASE = 'https://donkeydrift.github.io/Find-DKC';
 const SHOTS = path.join(__dirname, 'shots');
 
 (async () => {
